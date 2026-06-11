@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar recorrida{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-4">
+    <a href="{{ url_for('recorridas.listar') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Volver a recorridas
+    </a>
+</div>
+
+<div class="form-card mx-auto">
+    <h3 class="fw-bold mb-2">
+        <i class="bi bi-play-circle-fill me-2 text-warning"></i>Iniciar nueva recorrida
+    </h3>
+    <p class="text-muted mb-4">
+        Seleccioná el operador que realizará la recorrida para comenzar.
+    </p>
+
+    <form action="" method="POST">
+        <div class="mb-4">
+            <label for="operador_id" class="form-label fw-semibold">
+                Operador <span class="text-danger">*</span>
+            </label>
+            <select class="form-select form-select-lg" id="operador_id" name="operador_id" required>
+                <option value="">— Seleccioná un operador —</option>
+                {% for op in operadores %}
+                    <option value="{{ op.id }}">{{ op.nombre }} ({{ op.legajo }})</option>
+                {% else %}
+                    <option disabled>No hay operadores registrados</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-warning btn-lg fw-bold">
+                <i class="bi bi-play-fill me-2"></i>Iniciar recorrida ahora
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

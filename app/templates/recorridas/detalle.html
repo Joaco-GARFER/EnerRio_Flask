@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Recorrida #{{ recorrida.id }}{% endblock %}
+{% block contenido %}
+
+<div class="mb-3">
+    <a href="{{ url_for('recorridas.listar') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Volver a recorridas
+    </a>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center border-end">
+                <div class="fs-5 text-muted">Recorrida</div>
+                <div class="display-5 fw-bold text-primary">#{{ recorrida.id }}</div>
+                <span class="badge {{ 'bg-warning text-dark' if recorrida.estado.value == 'en_curso' else 'bg-success' }} fs-6 mt-1">
+                    {{ "En curso" if recorrida.estado.value == "en_curso" else "Finalizada" }}
+                </span>
+            </div>
+            <div class="col-md-9 ps-4">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Inicio</div>
+                        <div class="fw-semibold">{{ recorrida.fecha_inicio }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Fin</div>
+                        <div class="fw-semibold">{{ recorrida.fecha_fin or "En curso" }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Inspecciones</div>
+                        <div class="fw-semibold">{{ recorrida.inspecciones | length }}</div>
+                    </div>
+                </div>
+                {% if recorrida.observaciones %}
+                <div class="mt-3">
+                    <div class="text-muted small">Observaciones generales</div>
+                    <div>{{ recorrida.observaciones }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card tabla-enerrio">
+    <div class="card-header bg-white py-3 fw-semibold">
+        <i class="bi bi-list-check me-2"></i>Inspecciones de esta recorrida
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Hora</th><th>Equipo</th><th>Estado</th><th>Descripción</th></tr>
+            </thead>
+            <tbody>
+                {% for insp in recorrida.inspecciones %}
+                <tr>
+                    <td class="text-muted small">{{ insp.fecha_hora }}</td>
+                    <td>Equipo #{{ insp.equipo_id }}</td>
+                    <td>
+                        {% if insp.estado.value == "normal" %}
+                            <span class="badge bg-success">Normal</span>
+                        {% elif insp.estado.value == "observacion" %}
+                            <span class="badge bg-warning text-dark">Observación</span>
+                        {% else %}
+                            <span class="badge bg-danger">Problema</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ insp.descripcion or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">Sin inspecciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

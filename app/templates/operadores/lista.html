@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Operadores{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-people me-2"></i>Operadores</h2>
+        <p class="text-muted mb-0">Personal habilitado para realizar recorridas</p>
+    </div>
+    <a href="{{ url_for('operadores.nuevo') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Nuevo operador
+    </a>
+</div>
+
+<div class="card tabla-enerrio">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Legajo</th>
+                    <th>Nombre</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for op in operadores %}
+                <tr>
+                    <td><code>{{ op.legajo }}</code></td>
+                    <td class="fw-semibold">{{ op.nombre }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if op.activo else 'bg-secondary' }}">
+                            {{ "Activo" if op.activo else "Inactivo" }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-5">
+                        <i class="bi bi-people fs-2 d-block mb-2"></i>
+                        No hay operadores registrados.
+                        <br><a href="{{ url_for('operadores.nuevo') }}">Creá el primero</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

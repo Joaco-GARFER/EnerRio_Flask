@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}EnerRío{% endblock %} | Sistema de Inspecciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --color-primario:   #1a5276;
+            --color-secundario: #2e86c1;
+            --color-acento:     #f39c12;
+            --color-fondo:      #f4f6f9;
+            --color-sidebar:    #1c2833;
+            --color-texto:      #2c3e50;
+        }
+
+        body {
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .navbar-enerrio {
+            background-color: var(--color-primario);
+            border-bottom: 3px solid var(--color-acento);
+            padding: 0.6rem 1.5rem;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff !important;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-brand span {
+            color: var(--color-acento);
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff !important;
+        }
+
+        .contenido-principal {
+            padding: 2rem 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card-estadistica {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card-estadistica:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-estadistica .icono {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+
+        .badge-normal      { background-color: #27ae60; }
+        .badge-observacion { background-color: var(--color-acento); color: #000; }
+        .badge-problema    { background-color: #e74c3c; }
+
+        .tabla-enerrio {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+
+        .tabla-enerrio thead {
+            background-color: var(--color-primario);
+            color: white;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            max-width: 600px;
+        }
+
+        .footer-enerrio {
+            text-align: center;
+            padding: 1.2rem;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+    {% block estilos_extra %}{% endblock %}
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-enerrio">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('principal.index') }}">
+                <i class="bi bi-lightning-charge-fill me-2"></i>Ener<span>Río</span>
+            </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'principal.index' }}"
+                           href="{{ url_for('principal.index') }}">
+                            <i class="bi bi-house-door me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'recorridas' in (request.endpoint or '') }}"
+                           href="{{ url_for('recorridas.listar') }}">
+                            <i class="bi bi-clipboard-check me-1"></i>Recorridas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'equipos' in (request.endpoint or '') }}"
+                           href="{{ url_for('equipos.listar') }}">
+                            <i class="bi bi-gear me-1"></i>Equipos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if 'operadores' in (request.endpoint or '') }}"
+                           href="{{ url_for('operadores.listar') }}">
+                            <i class="bi bi-people me-1"></i>Operadores
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="contenido-principal pt-3 pb-0">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{{ 'check-circle' if categoria == 'success'
+                                         else 'exclamation-triangle' if categoria == 'danger'
+                                         else 'info-circle' }} me-2"></i>
+                        {{ mensaje }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="contenido-principal">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="footer-enerrio">
+        EnerRío &copy; 2025 — Sistema de Gestión de Inspecciones
+        <span class="ms-3 text-muted">Tecnicatura en Desarrollo de Software</span>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts_extra %}{% endblock %}
+
+</body>
+</html>

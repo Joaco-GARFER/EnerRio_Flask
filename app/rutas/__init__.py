@@ -1,0 +1,1 @@
+# Paquete de rutas — convierte la carpeta en módulo Python.

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block titulo %}{{ equipo.nombre }}{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-3">
+    <a href="{{ url_for('equipos.listar') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Volver a equipos
+    </a>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="bg-primary rounded-3 p-3">
+                    <i class="bi bi-gear-fill fs-2 text-white"></i>
+                </div>
+            </div>
+            <div class="col">
+                <h3 class="fw-bold mb-0">{{ equipo.nombre }}</h3>
+                <code class="text-muted">{{ equipo.codigo }}</code>
+            </div>
+            <div class="col-auto">
+                <span class="badge {{ 'bg-success' if equipo.activo else 'bg-secondary' }} fs-6">
+                    {{ "Activo" if equipo.activo else "Inactivo" }}
+                </span>
+            </div>
+        </div>
+        <hr>
+        <div class="row text-center">
+            <div class="col">
+                <div class="text-muted small">Tipo</div>
+                <div class="fw-semibold">{{ equipo.tipo | capitalize if equipo.tipo else "—" }}</div>
+            </div>
+            <div class="col">
+                <div class="text-muted small">Ubicación</div>
+                <div class="fw-semibold">{{ equipo.ubicacion or "—" }}</div>
+            </div>
+            <div class="col">
+                <div class="text-muted small">Inspecciones</div>
+                <div class="fw-semibold">{{ historial | length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card tabla-enerrio">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-clock-history me-2"></i>Historial de inspecciones
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Estado</th>
+                    <th>Descripción</th>
+                    <th>Operador</th>
+                    <th>Recorrida</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in historial %}
+                <tr>
+                    <td class="text-muted small">{{ item.fecha_hora }}</td>
+                    <td>
+                        {% if item.estado == "normal" %}
+                            <span class="badge badge-normal">Normal</span>
+                        {% elif item.estado == "observacion" %}
+                            <span class="badge badge-observacion">Observación</span>
+                        {% else %}
+                            <span class="badge badge-problema">Problema</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.descripcion or "—" }}</td>
+                    <td>{{ item.operador_nombre }} <span class="text-muted">({{ item.operador_legajo }})</span></td>
+                    <td>
+                        <a href="{{ url_for('recorridas.detalle', recorrida_id=item.recorrida_id) }}"
+                           class="btn btn-sm btn-outline-secondary">
+                            #{{ item.recorrida_id }}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        Este equipo aún no tiene inspecciones registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

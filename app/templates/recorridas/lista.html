@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Recorridas{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-clipboard-check me-2"></i>Recorridas</h2>
+        <p class="text-muted mb-0">Historial completo de recorridas operativas</p>
+    </div>
+    <a href="{{ url_for('recorridas.iniciar') }}" class="btn btn-warning fw-bold">
+        <i class="bi bi-play-circle-fill me-2"></i>Nueva recorrida
+    </a>
+</div>
+
+<div class="card tabla-enerrio">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>#</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Operador</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for r in recorridas %}
+                <tr>
+                    <td class="text-muted">{{ r.id }}</td>
+                    <td>{{ r.fecha_inicio }}</td>
+                    <td>{{ r.fecha_fin or "—" }}</td>
+                    <td>
+                        {% if r.estado.value == "en_curso" %}
+                            <span class="badge bg-warning text-dark"><i class="bi bi-play-fill me-1"></i>En curso</span>
+                        {% else %}
+                            <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Finalizada</span>
+                        {% endif %}
+                    </td>
+                    <td>Op. #{{ r.operador_id }}</td>
+                    <td>
+                        {% if r.estado.value == "en_curso" %}
+                            <a href="{{ url_for('recorridas.inspeccionar', recorrida_id=r.id) }}"
+                               class="btn btn-sm btn-warning">Continuar</a>
+                        {% else %}
+                            <a href="{{ url_for('recorridas.detalle', recorrida_id=r.id) }}"
+                               class="btn btn-sm btn-outline-secondary">Ver detalle</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <i class="bi bi-clipboard fs-2 d-block mb-2"></i>
+                        No hay recorridas registradas.
+                        <br><a href="{{ url_for('recorridas.iniciar') }}">Iniciá la primera</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0 fw-bold">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>Panel de Control
+            </h2>
+            <p class="text-muted mb-0 mt-1">Resumen del sistema de inspecciones</p>
+        </div>
+        <a href="{{ url_for('recorridas.iniciar') }}" class="btn btn-warning fw-bold px-4">
+            <i class="bi bi-play-circle-fill me-2"></i>Iniciar Recorrida
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-estadistica p-3" style="border-left: 4px solid #2e86c1;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Equipos activos</div>
+                        <div class="fs-2 fw-bold text-primary">{{ total_equipos }}</div>
+                    </div>
+                    <i class="bi bi-gear-fill icono text-primary"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-estadistica p-3" style="border-left: 4px solid #27ae60;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Operadores</div>
+                        <div class="fs-2 fw-bold text-success">{{ total_operadores }}</div>
+                    </div>
+                    <i class="bi bi-people-fill icono text-success"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-estadistica p-3"
+                 style="border-left: 4px solid {{ '#f39c12' if recorrida_activa else '#95a5a6' }};">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Recorrida activa</div>
+                        {% if recorrida_activa %}
+                            <div class="fs-5 fw-bold text-warning">En curso</div>
+                        {% else %}
+                            <div class="fs-5 fw-bold text-secondary">Ninguna</div>
+                        {% endif %}
+                    </div>
+                    <i class="bi bi-clipboard-check icono {{ 'text-warning' if recorrida_activa else 'text-secondary' }}"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-estadistica p-3" style="border-left: 4px solid #8e44ad;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Recorridas totales</div>
+                        <div class="fs-2 fw-bold" style="color: #8e44ad;">
+                            {{ recorridas_recientes | length }}+
+                        </div>
+                    </div>
+                    <i class="bi bi-graph-up icono" style="color: #8e44ad;"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    {% if recorrida_activa %}
+    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Recorrida en curso</strong> — iniciada el
+            {{ recorrida_activa.fecha_inicio }}
+        </div>
+        <a href="{{ url_for('recorridas.inspeccionar', recorrida_id=recorrida_activa.id) }}"
+           class="btn btn-warning btn-sm fw-bold">
+            <i class="bi bi-arrow-right-circle me-1"></i>Continuar
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="card tabla-enerrio">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-clock-history me-2"></i>Últimas recorridas
+            </h5>
+            <a href="{{ url_for('recorridas.listar') }}" class="btn btn-outline-primary btn-sm">
+                Ver todas
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha inicio</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recorrida in recorridas_recientes %}
+                    <tr>
+                        <td class="text-muted">{{ recorrida.id }}</td>
+                        <td>{{ recorrida.fecha_inicio }}</td>
+                        <td>
+                            {% if recorrida.estado.value == "en_curso" %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-play-fill me-1"></i>En curso
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-lg me-1"></i>Finalizada
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('recorridas.detalle', recorrida_id=recorrida.id) }}"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye me-1"></i>Ver
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No hay recorridas registradas aún.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% endblock %}

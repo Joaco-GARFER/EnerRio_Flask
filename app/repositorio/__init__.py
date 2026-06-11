@@ -1,0 +1,1 @@
+from app.repositorio import equipo_dao, operador_dao, recorrida_dao

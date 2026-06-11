@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo operador{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-4">
+    <a href="{{ url_for('operadores.listar') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Volver a operadores
+    </a>
+</div>
+
+<div class="form-card mx-auto">
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-person-plus me-2 text-primary"></i>Registrar operador
+    </h3>
+
+    <form action="" method="POST">
+
+        <div class="mb-3">
+            <label for="nombre" class="form-label fw-semibold">
+                Nombre completo <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="nombre" name="nombre"
+                   value="{{ operador.nombre if operador else '' }}" required>
+        </div>
+
+        <div class="mb-4">
+            <label for="legajo" class="form-label fw-semibold">
+                Legajo <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="legajo" name="legajo"
+                   placeholder="Ej: OP-001"
+                   value="{{ operador.legajo if operador else '' }}" required>
+            <div class="form-text">Identificador único del operador en la empresa.</div>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-floppy2 me-2"></i>Guardar operador
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

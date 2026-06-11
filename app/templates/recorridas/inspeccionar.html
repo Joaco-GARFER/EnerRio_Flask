@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block titulo %}Inspección en curso{% endblock %}
+
+{% block contenido %}
+
+<!-- Encabezado de recorrida activa -->
+<div class="alert alert-warning mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <strong><i class="bi bi-play-circle-fill me-2"></i>Recorrida #{{ recorrida.id }} en curso</strong>
+        — Iniciada: {{ recorrida.fecha_inicio }}
+    </div>
+    <!-- Botón para finalizar recorrida -->
+    <button class="btn btn-success btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalFinalizar">
+        <i class="bi bi-check-circle-fill me-1"></i>Finalizar
+    </button>
+</div>
+
+<div class="row g-4">
+
+    <!-- COLUMNA IZQUIERDA: Formulario de inspección -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold">
+                <i class="bi bi-clipboard-plus me-2"></i>Registrar inspección
+            </div>
+            <div class="card-body">
+                <form action="" method="POST">
+
+                    <div class="mb-3">
+                        <label for="equipo_id" class="form-label fw-semibold">Equipo</label>
+                        <select class="form-select" id="equipo_id" name="equipo_id" required>
+                            <option value="">— Seleccionar equipo —</option>
+                            {% for equipo in equipos %}
+                                <option value="{{ equipo.id }}">
+                                    [{{ equipo.codigo }}] {{ equipo.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Estado observado</label>
+                        <div class="d-grid gap-2">
+                            <!-- Radio buttons estilizados como botones grandes -->
+                            {% for estado in estados %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       name="estado" id="estado_{{ estado.value }}"
+                                       value="{{ estado.value }}"
+                                       {{ "checked" if loop.first }}>
+                                <label class="form-check-label fw-semibold" for="estado_{{ estado.value }}">
+                                    {% if estado.value == "normal" %}
+                                        <i class="bi bi-check-circle-fill text-success me-1"></i>Normal
+                                    {% elif estado.value == "observacion" %}
+                                        <i class="bi bi-exclamation-circle-fill text-warning me-1"></i>Observación
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger me-1"></i>Problema
+                                    {% endif %}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label fw-semibold">
+                            Descripción <span class="text-muted">(requerida si hay anomalía)</span>
+                        </label>
+                        <textarea class="form-control" id="descripcion" name="descripcion"
+                                  rows="3" placeholder="Describí lo que observaste…"></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="bi bi-floppy2 me-2"></i>Guardar inspección
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: Inspecciones registradas -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span><i class="bi bi-list-check me-2"></i>Inspecciones registradas</span>
+                <span class="badge bg-primary rounded-pill">{{ recorrida.inspecciones | length }}</span>
+            </div>
+            <div class="card-body p-0">
+                {% if recorrida.inspecciones %}
+                <div class="list-group list-group-flush">
+                    {% for insp in recorrida.inspecciones %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-semibold">Equipo #{{ insp.equipo_id }}</div>
+                                <div class="text-muted small">{{ insp.fecha_hora }}</div>
+                                {% if insp.descripcion %}
+                                    <div class="text-muted small mt-1">{{ insp.descripcion }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="badge ms-2
+                                {{ 'bg-success' if insp.estado.value == 'normal'
+                                   else 'badge-observacion' if insp.estado.value == 'observacion'
+                                   else 'bg-danger' }}">
+                                {{ insp.estado.value | capitalize }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-clipboard fs-2 d-block mb-2"></i>
+                    Todavía no registraste ninguna inspección.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para confirmar finalización -->
+<div class="modal fade" id="modalFinalizar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>Finalizar recorrida
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('recorridas.finalizar', recorrida_id=recorrida.id) }}">
+                <div class="modal-body">
+                    <p>Registraste <strong>{{ recorrida.inspecciones | length }}</strong> inspección/es.</p>
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones generales (opcional)</label>
+                        <textarea class="form-control" name="observaciones" id="observaciones"
+                                  rows="3" placeholder="Novedades de la recorrida…"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success fw-bold">
+                        <i class="bi bi-check-circle-fill me-1"></i>Confirmar finalización
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

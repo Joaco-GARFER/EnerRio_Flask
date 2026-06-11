@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo equipo{% endblock %}
+
+{% block contenido %}
+
+<div class="mb-4">
+    <a href="{{ url_for('equipos.listar') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Volver a equipos
+    </a>
+</div>
+
+<div class="form-card mx-auto">
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-plus-circle me-2 text-primary"></i>Registrar nuevo equipo
+    </h3>
+
+    <!--
+        action="" → envía al mismo URL (la ruta maneja GET y POST)
+        method="POST" → los datos van en el cuerpo de la request, no en la URL
+    -->
+    <form action="" method="POST">
+
+        <div class="mb-3">
+            <label for="codigo" class="form-label fw-semibold">
+                Código <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="codigo" name="codigo"
+                   placeholder="Ej: TRB-01"
+                   value="{{ equipo.codigo if equipo else '' }}"
+                   maxlength="20" required>
+            <div class="form-text">Identificador único del equipo. Ej: TRB-01, VLV-03.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="nombre" class="form-label fw-semibold">
+                Nombre descriptivo <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="nombre" name="nombre"
+                   placeholder="Ej: Turbina Francis N°1"
+                   value="{{ equipo.nombre if equipo else '' }}"
+                   maxlength="100" required>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label for="tipo" class="form-label fw-semibold">Tipo</label>
+                <select class="form-select" id="tipo" name="tipo">
+                    <option value="">— Seleccionar —</option>
+                    {% for t in ["turbina", "válvula", "generador", "compuerta", "bomba", "transformador", "otro"] %}
+                        <option value="{{ t }}"
+                            {{ "selected" if equipo and equipo.tipo == t }}>
+                            {{ t | capitalize }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-sm-6">
+                <label for="ubicacion" class="form-label fw-semibold">Ubicación</label>
+                <input type="text" class="form-control" id="ubicacion" name="ubicacion"
+                       placeholder="Ej: Sala de máquinas"
+                       value="{{ equipo.ubicacion if equipo and equipo.ubicacion else '' }}">
+            </div>
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-floppy2 me-2"></i>Guardar equipo
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
